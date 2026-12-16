@@ -54,6 +54,9 @@ function serviceWorker(): Plugin {
 }
 
 export default defineConfig({
+  // GitHub Pages serves the app under /fortune-telling/; the deploy job sets
+  // BASE_PATH. Everything else (development, tests) uses the site root.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), serviceWorker()],
   build: {
     rolldownOptions: {

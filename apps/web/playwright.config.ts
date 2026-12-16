@@ -1,8 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 5180;
-/** The production build, served for the offline (service worker) tests. */
+/**
+ * The production build for the offline (service worker) tests, served under the
+ * same sub-path as GitHub Pages so those tests also cover the deployed setup.
+ */
 const PREVIEW_PORT = 5181;
+const PAGES_BASE = '/fortune-telling/';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -38,7 +42,10 @@ export default defineConfig({
     {
       name: 'pwa',
       testMatch: /pwa\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PREVIEW_PORT}` },
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${PREVIEW_PORT}${PAGES_BASE}`,
+      },
     },
   ],
   webServer: [
@@ -48,8 +55,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: `npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port ${PREVIEW_PORT} --strictPort`,
-      port: PREVIEW_PORT,
+      command: `BASE_PATH=${PAGES_BASE} npx vite build --outDir dist-e2e --emptyOutDir && BASE_PATH=${PAGES_BASE} npx vite preview --outDir dist-e2e --port ${PREVIEW_PORT} --strictPort`,
+      url: `http://localhost:${PREVIEW_PORT}${PAGES_BASE}`,
       reuseExistingServer: !process.env.CI,
     },
   ],

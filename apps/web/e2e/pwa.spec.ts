@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test.describe('installable app', () => {
   test('has a manifest with install icons', async ({ page, request }) => {
-    await page.goto('/');
+    // Relative, so it opens the app under the Pages sub-path.
+    await page.goto('./');
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     const manifest = await (await request.get(href!)).json();
     expect(manifest.display).toBe('standalone');
@@ -10,22 +11,30 @@ test.describe('installable app', () => {
       expect.arrayContaining(['192x192', '512x512']),
     );
     expect(manifest.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true);
+    // Icon paths are relative to the manifest.
     for (const icon of manifest.icons) {
-      expect((await request.get(icon.src)).ok(), icon.src).toBe(true);
+      const url = new URL(icon.src, new URL(href!, page.url())).href;
+      expect((await request.get(url)).ok(), url).toBe(true);
     }
     const touch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
     expect((await request.get(touch!)).ok()).toBe(true);
+    // Every link stays inside the app's own path.
+    expect(href).toMatch(/^\/fortune-telling\//);
+    expect(touch).toMatch(/^\/fortune-telling\//);
   });
 
   test('works in airplane mode once opened', async ({ page, context }) => {
-    await page.goto('/');
+    // Relative, so it opens the app under the Pages sub-path.
+    await page.goto('./');
     // Wait for the service worker to install and take control.
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
+    const scope = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
       if (!navigator.serviceWorker.controller) {
         await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r));
       }
+      return new URL(reg.scope).pathname;
     });
+    expect(scope).toBe('/fortune-telling/');
 
     await context.setOffline(true);
     await page.reload();
