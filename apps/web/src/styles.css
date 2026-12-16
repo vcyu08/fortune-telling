@@ -597,11 +597,14 @@ button {
   list-style: none;
 }
 
-/* Generous hit area without changing the layout. */
+/* Generous hit area without changing the layout. Inline text layout: when space
+   runs out, whole parts (name, brightness, each badge) move to the next line at
+   the spaces between them; none breaks inside. The negative margins below enlarge
+   the hit area, so the width cap adds them back. */
 .star-button {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.2rem;
+  display: inline-block;
+  max-width: calc(100% + 0.6rem);
+  line-height: 1.35;
   margin: -0.2rem -0.3rem;
   padding: 0.2rem 0.3rem;
   border: 0;
@@ -652,8 +655,26 @@ button {
   color: var(--line-strong);
 }
 
+.star-name,
+.star-brightness,
+.role-tag {
+  white-space: nowrap;
+}
+
+/* A chip keeps its natural width; it wraps inside only if wider than the whole cell. */
+.stars > .star {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* A moving star's layer mark and name always stay together. */
+.star-moving .star-button {
+  white-space: nowrap;
+}
+
 .badge {
   display: inline-block;
+  white-space: nowrap;
   min-width: 1.15rem;
   padding: 0 0.28rem;
   border-radius: 4px;
@@ -1649,6 +1670,12 @@ button {
 
   .chart-toolbar {
     justify-content: flex-start;
+  }
+
+  /* The summary gets its own row instead of a sliver between title and buttons. */
+  .timeline-summary {
+    order: 3;
+    flex-basis: 100%;
   }
 
   .legend {

@@ -53,6 +53,9 @@ test.describe('phone layout', () => {
 
   test('phone layout looks right', async ({ page }) => {
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(page.getByTestId('chart-grid')).toHaveScreenshot('phone-list.png');
+    await page.mouse.move(0, 0);
+    // The whole page: a screenshot of just the (taller than the screen) list would
+    // scroll while capturing and catch the sticky header and minimap part-way down.
+    await expect(page).toHaveScreenshot('phone-page.png', { fullPage: true });
   });
 });

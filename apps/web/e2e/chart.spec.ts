@@ -96,6 +96,35 @@ test.describe('time overlays', () => {
     await expect(page.locator('.chart-panel')).toHaveScreenshot('overlay-2034-zh.png');
   });
 
+  test('star names and badges never break across lines', async ({ page }) => {
+    // Narrower than usual, so cells are tight (wider system fonts do the same).
+    await page.setViewportSize({ width: 1000, height: 1300 });
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.star-name, .badge, .role-tag')]
+        .filter((el) => {
+          const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || el.offsetHeight;
+          return el.getBoundingClientRect().height > lineHeight * 1.5;
+        })
+        .map((el) => el.textContent),
+    );
+    expect(broken).toEqual([]);
+  });
+
+  test('a star’s brightness stays on its name’s line when there is room', async ({ page }) => {
+    const split = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.star-button')]
+        .filter((b) => {
+          const name = b.querySelector('.star-name');
+          const extra = b.querySelector('.star-brightness, .layer-mark ~ .star-name');
+          if (!name || !extra || name === extra) return false;
+          // Same line: the smaller label starts above the bottom of the name.
+          return extra.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1;
+        })
+        .map((b) => b.textContent),
+    );
+    expect(split).toEqual([]);
+  });
+
   test('arrow keys scrub through the years', async ({ page }) => {
     const years = page.getByRole('radiogroup', { name: 'Year' });
     await years.getByRole('radio', { name: '2036, age 13' }).click();
