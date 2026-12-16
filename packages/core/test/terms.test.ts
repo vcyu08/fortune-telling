@@ -52,3 +52,16 @@ describe('term dictionary', () => {
     expect(label(MAJOR_STAR_TERMS.ziwei, 'en', true)).toBe('Zi Wei');
   });
 });
+
+describe('glossary', () => {
+  it('every palace, star and transformation has a gloss', () => {
+    for (const t of [
+      ...Object.values(PALACE_TERMS),
+      ...Object.values(MAJOR_STAR_TERMS),
+      ...Object.values(AUX_STAR_TERMS),
+      ...Object.values(TRANSFORMATION_TERMS),
+    ]) {
+      expect(t.gloss?.length ?? 0).toBeGreaterThan(20);
+    }
+  });
+});

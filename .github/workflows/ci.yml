@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: Generate Linux screenshot baselines and upload them as an artifact
+        type: boolean
+        default: false
 
 jobs:
   ci:
@@ -17,3 +23,31 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zwds/web exec playwright install --with-deps chromium
+      # Screenshot baselines are committed for macOS only, so CI checks behaviour
+      # but skips the pixel comparison until Linux baselines are added.
+      - if: ${{ !inputs.update-snapshots }}
+        run: pnpm --filter @zwds/web exec playwright test --ignore-snapshots
+      - if: ${{ inputs.update-snapshots }}
+        run: pnpm --filter @zwds/web exec playwright test --update-snapshots
+      - if: ${{ inputs.update-snapshots }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-snapshots
+          path: apps/web/e2e/*-snapshots/*-linux.png
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: apps/web/test-results

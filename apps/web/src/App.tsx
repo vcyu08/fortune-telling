@@ -1,63 +1,145 @@
-import { useState } from 'react';
-import { BRANCH_TERMS, PALACE_ROLES, PALACE_TERMS, label, type LabelMode } from '@zwds/core';
+import { useEffect, useState } from 'react';
+import {
+  TRANSFORMATIONS,
+  TRANSFORMATION_TERMS,
+  computeCandidateCharts,
+  computeChart,
+  toBranch,
+  type Branch,
+  type Chart,
+  type LabelMode,
+} from '@zwds/core';
+import { BirthForm } from './components/BirthForm';
+import { ChartGrid, EmptyGrid } from './components/ChartGrid';
+import { GlossaryProvider } from './components/Glossary';
+import { LabelModeToggle } from './components/LabelModeToggle';
+import { emptyForm, toChartInput, type FormValues } from './lib/form';
+import { branchLabel, hourRange, langOf, transformationLabel } from './lib/labels';
 
-/**
- * Phase 0 shell: proves the web app can import @zwds/core and switch label
- * modes. The real input form and chart grid arrive in Phase 2.
- */
+interface Drawn {
+  charts: Chart[];
+  /** Set when the birth time is unknown: which of the 12 candidates is shown. */
+  candidate: number | null;
+}
 
-/** Branch indices laid out on the traditional 4 × 4 square; null = center. */
-const GRID: (number | null)[] = [5, 6, 7, 8, 4, null, null, 9, 3, null, null, 10, 2, 1, 0, 11];
-
-const MODES: { mode: LabelMode; name: string }[] = [
-  { mode: 'en', name: 'English' },
-  { mode: 'pinyin', name: 'Pinyin' },
-  { mode: 'zh', name: '中文' },
-];
+/** True once the page has scrolled, for the header's scroll-edge shadow. */
+function useScrolled(): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 4);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return scrolled;
+}
 
 export function App() {
+  const scrolled = useScrolled();
   const [mode, setMode] = useState<LabelMode>('en');
+  const [drawn, setDrawn] = useState<Drawn | null>(null);
+  const [selected, setSelected] = useState<Branch | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const draw = (v: FormValues) => {
+    try {
+      const input = toChartInput(v);
+      const next: Drawn =
+        input.time === undefined
+          ? { charts: computeCandidateCharts(input, v.ruleset), candidate: 0 }
+          : { charts: [computeChart(input, v.ruleset)], candidate: null };
+      setDrawn(next);
+      setSelected(next.charts[next.candidate ?? 0]!.lifePalace);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const chart = drawn ? drawn.charts[drawn.candidate ?? 0]! : null;
 
   return (
-    <main>
-      <h1>Zi Wei Dou Shu</h1>
-      <div role="radiogroup" aria-label="Label language" className="modes">
-        {MODES.map((m) => (
-          <button
-            key={m.mode}
-            role="radio"
-            aria-checked={mode === m.mode}
-            onClick={() => setMode(m.mode)}
-          >
-            {m.name}
-          </button>
-        ))}
-      </div>
+    <GlossaryProvider>
+      <header className="app-header" data-scrolled={scrolled || undefined}>
+        <div className="brand">
+          <span className="seal" lang="zh-Hant" aria-hidden="true">
+            紫微
+          </span>
+          <h1>
+            Zi Wei Dou Shu <span lang="zh-Hant">紫微斗數</span>
+          </h1>
+        </div>
+        <LabelModeToggle mode={mode} onChange={setMode} />
+      </header>
 
-      <div className="grid">
-        {GRID.map((branch, i) =>
-          branch === null ? (
-            i === 5 ? (
-              <div key="center" className="center">
-                Chart engine arrives in Phase 1
+      <main className="layout">
+        <aside className="form-panel">
+          <BirthForm initial={emptyForm()} onSubmit={draw} />
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+        </aside>
+
+        <section className="chart-panel" aria-label="Chart">
+          {drawn?.candidate != null && (
+            <div className="candidates">
+              <p>
+                Birth time unknown. Showing the chart for the{' '}
+                <strong>{branchLabel(toBranch(drawn.candidate), 'en')}</strong> hour (
+                {hourRange(toBranch(drawn.candidate))}). Pick another hour:
+              </p>
+              <div className="pills" role="radiogroup" aria-label="Birth hour">
+                {drawn.charts.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    role="radio"
+                    aria-checked={drawn.candidate === i}
+                    title={hourRange(toBranch(i))}
+                    lang={langOf(mode)}
+                    onClick={() => {
+                      setDrawn({ ...drawn, candidate: i });
+                      setSelected(drawn.charts[i]!.lifePalace);
+                    }}
+                  >
+                    {branchLabel(toBranch(i), mode)}
+                  </button>
+                ))}
               </div>
-            ) : null
-          ) : (
-            <div key={branch} className="cell">
-              <span className="branch">{label(BRANCH_TERMS[branch]!, mode, true)}</span>
             </div>
-          ),
-        )}
-      </div>
+          )}
 
-      <h2>Palaces</h2>
-      <ol className="palaces">
-        {PALACE_ROLES.map((role) => (
-          <li key={role} title={`${PALACE_TERMS[role].zhHant} · ${PALACE_TERMS[role].pinyin}`}>
-            {label(PALACE_TERMS[role], mode)}
-          </li>
-        ))}
-      </ol>
-    </main>
+          {chart ? (
+            <>
+              <ChartGrid chart={chart} mode={mode} selected={selected} onSelect={setSelected} />
+              <ul className="legend" aria-label="Transformations">
+                {TRANSFORMATIONS.map((t) => (
+                  <li key={t}>
+                    <span className={`badge badge-${t}`} lang={langOf(mode)}>
+                      {transformationLabel(t, mode)}
+                    </span>{' '}
+                    {TRANSFORMATION_TERMS[t].en}
+                  </li>
+                ))}
+                <li className="legend-tip">
+                  Select a palace name to highlight its three directions and four squares.
+                </li>
+              </ul>
+            </>
+          ) : (
+            <EmptyGrid>
+              <p>Enter birth details to draw a chart.</p>
+            </EmptyGrid>
+          )}
+        </section>
+      </main>
+
+      <footer className="app-footer">
+        City data © <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. Charts are computed
+        in your browser; nothing is sent to a server.
+      </footer>
+    </GlossaryProvider>
   );
 }
