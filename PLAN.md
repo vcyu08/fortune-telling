@@ -314,6 +314,27 @@ No single English convention exists for these terms, so make translation a first
 **Stack:** React with TypeScript, Vite, Tailwind or CSS modules, and SVG for the chart
 overlay lines. Zustand or React state is enough here. Local storage holds saved charts.
 
+**Mobile (iOS) strategy**
+
+The engine is plain TypeScript with no browser or server dependencies, so every route below
+reuses it. Only the UI layer differs.
+
+1. **Installable web app (PWA), Phase 4.** Add a web app manifest, icons and a service
+   worker (e.g. `vite-plugin-pwa`) that caches the app shell and the city database, so the
+   app works fully offline once installed. On iOS users install it with Safari's
+   "Add to Home Screen"; the form shows a short hint for this. Home Screen web apps are not
+   subject to Safari's 7-day storage limit for websites, so saved charts persist. Also needed:
+   safe-area insets (`env(safe-area-inset-*)`), `apple-touch-icon`, a standalone display
+   mode, and touch targets of at least 44 pt.
+2. **Native shell with Capacitor, Phase 7 (optional).** Wrap the same Vite build in an iOS
+   app for an App Store listing. Add native touches so it is more than a website in a
+   wrapper: share sheet for chart images, haptics, and optionally a Home Screen widget
+   showing the current year's annual palace. Store charts with Capacitor Preferences or
+   SQLite instead of web storage. Needs a Mac with Xcode and an Apple Developer account
+   ($99/year). See the App Store risk in §10.
+3. **React Native / Expo (not planned).** Only if the web view proves too slow for the
+   12-palace grid. It would reuse `@zwds/core` but redo all Phase 2 UI work.
+
 ---
 
 ## 7. Testing strategy (the most important part)
@@ -347,9 +368,10 @@ Errors in the chart logic are silent: a wrong chart still looks plausible. So:
 | **1. Core engine** (1.5–2 weeks) | §4.1–4.9 plus decades and small limits (§4.10 steps 21–22): palaces, bureau, 14 major stars, v1 auxiliary stars, transformations, brightness, masters | Unit tables and about 10 golden charts pass; zero unexplained oracle mismatches (each remaining one documented as a variant difference) |
 | **2. Chart UI** (1.5 weeks) | Input form, 4 × 4 grid, label modes, 三方四正 highlight, glossary popovers | Chart data for golden charts matches the reference; visual snapshot tests of the grid pass |
 | **3. Time overlays** (1 week) | Annual chart plus moving stars (§4.10 step 23), decade/year timeline scrubber | Golden annual charts pass |
-| **4. Polish** (1 week) | Mobile layout, PNG/SVG export, share URL, saved charts, unknown-time mode, school presets | Usability pass on mobile; accessibility audit (contrast, screen-reader palace summaries) |
+| **4. Polish** (1–1.5 weeks) | Mobile layout, installable PWA (manifest, service worker, offline cache, iOS safe areas), PNG/SVG export, share URL, saved charts, unknown-time mode, school presets | Usability pass on mobile; installs from Safari on iPhone and works in airplane mode; accessibility audit (contrast, screen-reader palace summaries) |
 | **5. Depth** (later) | Minor stars and 12-star cycles (including 長生 growth stages), monthly and daily limits, Flying-star / palace-stem transformations, self-transformations (自化) | — |
 | **6. Interpretation** (later) | Rule-based snippets (star + palace + brightness + transformation), then an optional LLM-written reading grounded in the computed chart JSON | Content reviewed by a practitioner |
+| **7. iOS app** (optional, 1–2 weeks) | Capacitor shell around the web build (`apps/ios`), native share sheet, haptics, native storage, optional widget, App Store listing | Passes App Review; TestFlight build used on a real device |
 
 ---
 
@@ -377,6 +399,12 @@ Errors in the chart logic are silent: a wrong chart still looks plausible. So:
   add no analytics on chart contents, and keep share URLs opt-in (data in the URL fragment only).
 - **Terminology drift:** all labels come from the single term dictionary, so renaming a term
   is a one-line change.
+- **App Store review (Phase 7 only):** Apple's guideline 4.3 names fortune-telling apps as
+  an example of a saturated category, and guideline 4.2 rejects apps that are only a website
+  in a wrapper. The submission must make the case on what is distinctive (an accurate
+  English Zi Wei Dou Shu engine, school presets, the glossary) and on native features
+  (offline use, share sheet, widget). The PWA from Phase 4 does not depend on approval, so
+  a rejection does not block iPhone users.
 
 ---
 
@@ -393,5 +421,6 @@ packages/core/src/
 apps/web/src/
   components/ BirthForm  ChartGrid  PalaceCell  CenterPanel  TimelineScrubber  Glossary
   state/      chartStore.ts
+apps/ios/     Capacitor project (Phase 7, optional)
 docs/rules.md  docs/glossary.md
 ```
