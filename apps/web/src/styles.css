@@ -1,0 +1,55 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1f1d1a;
+  background: #faf8f4;
+}
+
+main {
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.modes {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modes button[aria-checked='true'] {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 5rem);
+  border: 1px solid #8a8174;
+}
+
+.cell {
+  border: 1px solid #c9c1b4;
+  padding: 0.25rem;
+  position: relative;
+}
+
+.branch {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  font-size: 0.8rem;
+  color: #6b6357;
+}
+
+.center {
+  grid-column: 2 / span 2;
+  grid-row: 2 / span 2;
+  display: grid;
+  place-items: center;
+  color: #6b6357;
+}
+
+.palaces {
+  columns: 2;
+}
