@@ -78,8 +78,15 @@ describe('golden annual chart on the grid: 2034', () => {
 
   it('marks the decade and annual transformations on the natal stars', () => {
     const { container } = renderGrid();
-    const label = (star: string) =>
-      container.querySelector(`[data-star="${star}"]`)!.getAttribute('aria-label');
+    // What a screen reader announces after the star's visible name.
+    const label = (star: string) => {
+      const button = container.querySelector(`[data-star="${star}"]`)!;
+      return button
+        .getAttribute('aria-describedby')!
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(' ');
+    };
     expect(label('pojun')).toContain('Decade Hua Lu');
     expect(label('pojun')).toContain('Annual Hua Quan');
     expect(label('jumen')).toContain('Decade Hua Quan');
@@ -89,6 +96,16 @@ describe('golden annual chart on the grid: 2034', () => {
     expect(label('wuqu')).toContain('Annual Hua Ke');
     expect(label('taiyang')).toContain('Annual Hua Ji');
     expect(container.querySelectorAll('.badge-overlay')).toHaveLength(8);
+  });
+
+  it('names each star button by its visible text', () => {
+    const { container } = renderGrid();
+    const pojun = container.querySelector<HTMLElement>('[data-star="pojun"]')!;
+    expect(pojun).toHaveAccessibleName('Po Jun Neu Quan D Lu A Quan');
+    expect(pojun).toHaveAccessibleDescription(/Army Breaker.*Decade Hua Lu.*Annual Hua Quan/);
+    const moving = container.querySelector<HTMLElement>('[data-moving="year:yang"]')!;
+    expect(moving).toHaveAccessibleName('A Yang');
+    expect(moving).toHaveAccessibleDescription('Annual Qing Yang');
   });
 
   it('shows each palace’s decade and annual roles', () => {

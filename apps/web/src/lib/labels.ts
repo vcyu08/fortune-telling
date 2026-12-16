@@ -11,11 +11,13 @@ import {
   PALACE_TERMS,
   STEM_TERMS,
   TRANSFORMATION_TERMS,
+  presetOf,
   type Branch,
   type Brightness,
   type BureauElement,
   type LabelMode,
   type PalaceRole,
+  type Ruleset,
   type StarId,
   type Stem,
   type Term,
@@ -118,4 +120,10 @@ export function hourRange(branch: Branch): string {
 /** Language tag for text in a given mode, for correct fonts and screen readers. */
 export function langOf(mode: LabelMode): string | undefined {
   return mode === 'zh' ? 'zh-Hant' : mode === 'pinyin' ? 'zh-Latn-pinyin' : undefined;
+}
+
+/** "Quanshu 全書", or "Custom" when the settings match no preset. */
+export function presetName(r: Ruleset): string {
+  const p = presetOf(r);
+  return p ? `${p.name} ${p.zh}` : 'Custom';
 }

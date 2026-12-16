@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { movingStarTerm, type LabelMode, type MovingStarId } from '@zwds/core';
 import { langOf } from '../lib/labels';
 import { layerMark, type Layer } from '../lib/overlay';
@@ -17,6 +18,7 @@ export function MovingStarChip({
   mode: LabelMode;
   palaceKey: string;
 }) {
+  const descId = useId();
   const term = movingStarTerm(id, layer);
   const malefic = MALEFIC.has(id);
   const trigger = useTermTrigger(
@@ -30,8 +32,8 @@ export function MovingStarChip({
         type="button"
         className="star-button"
         data-moving={`${layer}:${id}`}
-        aria-label={term.en}
         {...trigger}
+        aria-describedby={[descId, trigger['aria-describedby']].filter(Boolean).join(' ')}
       >
         {mode === 'zh' ? (
           <span className="star-name" lang="zh-Hant">
@@ -39,15 +41,16 @@ export function MovingStarChip({
           </span>
         ) : (
           <>
-            <span className="layer-mark" aria-hidden="true">
-              {layerMark(layer, mode)}
-            </span>
+            <span className="layer-mark">{layerMark(layer, mode)}</span>{' '}
             <span className="star-name" lang={langOf(mode)}>
               {mode === 'pinyin' ? term.pinyin.split(' ')[1] : term.enShort}
             </span>
           </>
         )}
       </button>
+      <span id={descId} className="visually-hidden">
+        {term.en}
+      </span>
     </li>
   );
 }

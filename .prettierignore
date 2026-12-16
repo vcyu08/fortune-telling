@@ -4,3 +4,4 @@ pnpm-lock.yaml
 PLAN.md
 apps/web/public/cities.tsv
 apps/web/e2e/*-snapshots
+dist-e2e

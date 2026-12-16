@@ -1,3 +1,4 @@
+import { Fragment, useId } from 'react';
 import type { LabelMode, StarPlacement } from '@zwds/core';
 import { TRANSFORMATION_TERMS } from '@zwds/core';
 import {
@@ -27,6 +28,7 @@ export function StarChip({
 }) {
   const term = starTerm(star.id);
   const trigger = useTermTrigger(`${palaceKey}:${star.id}`, term, starKind(star.id));
+  const descId = useId();
   const major = isMajorStar(star.id);
   const t = star.transformation;
   const describe = [
@@ -45,39 +47,46 @@ export function StarChip({
     <li
       className={`star ${major ? 'star-major' : 'star-minor'}${isMalefic(star.id) ? ' star-malefic' : ''}`}
     >
+      {/* The name is the visible text (so voice control can say what is shown); the
+          full English description is read as the button's description. The spaces
+          between parts keep the name readable; flex layout ignores them. */}
       <button
         type="button"
         className="star-button"
         data-star={star.id}
-        aria-label={`${starLabel(star.id, mode)}: ${describe}`}
         {...trigger}
+        aria-describedby={[descId, trigger['aria-describedby']].filter(Boolean).join(' ')}
       >
         <span className="star-name" lang={langOf(mode)}>
           {starLabel(star.id, mode)}
-        </span>
+        </span>{' '}
         {star.brightness && (
-          <span className="star-brightness" lang={langOf(mode)} aria-hidden="true">
+          <span className="star-brightness" lang={langOf(mode)}>
             {brightnessLabel(star.brightness, mode)}
           </span>
-        )}
+        )}{' '}
         {t && (
-          <span className={`badge badge-${t}`} lang={langOf(mode)} aria-hidden="true">
+          <span className={`badge badge-${t}`} lang={langOf(mode)}>
             {transformationLabel(t, mode)}
           </span>
-        )}
+        )}{' '}
         {overlay?.map((o) => (
-          <span
-            key={o.layer}
-            className={`badge badge-overlay badge-${o.transformation}`}
-            data-layer={o.layer}
-            lang={langOf(mode)}
-            aria-hidden="true"
-          >
-            <span className="layer-mark">{badgeMark(o.layer, mode)}</span>
-            {transformationLabel(o.transformation, mode)}
-          </span>
+          <Fragment key={o.layer}>
+            <span
+              className={`badge badge-overlay badge-${o.transformation}`}
+              data-layer={o.layer}
+              lang={langOf(mode)}
+            >
+              <span className="layer-mark">{badgeMark(o.layer, mode)}</span>
+              {mode === 'zh' ? '' : ' '}
+              {transformationLabel(o.transformation, mode)}
+            </span>{' '}
+          </Fragment>
         ))}
       </button>
+      <span id={descId} className="visually-hidden">
+        {describe}
+      </span>
     </li>
   );
 }

@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Ruleset } from '@zwds/core';
+import { SCHOOL_PRESETS, applyPreset, presetOf, type Ruleset } from '@zwds/core';
 import type { City } from '../lib/cities';
 import { exampleForm, validate, type FormErrors, type FormValues } from '../lib/form';
+import { presetName } from '../lib/labels';
 import { PlaceSearch } from './PlaceSearch';
 import { Segmented } from './Segmented';
 
@@ -337,13 +338,41 @@ export function BirthForm({
       </fieldset>
 
       <details className="advanced">
-        <summary>School settings</summary>
+        <summary>
+          School settings
+          <span className="summary-value">{presetName(v.ruleset)}</span>
+        </summary>
+        <div className="rule rule-preset">
+          <label htmlFor="rule-preset">School</label>
+          <select
+            id="rule-preset"
+            value={presetOf(v.ruleset)?.id ?? 'custom'}
+            onChange={(e) => {
+              const preset = SCHOOL_PRESETS.find((p) => p.id === e.target.value);
+              if (preset) setV((cur) => ({ ...cur, ruleset: applyPreset(cur.ruleset, preset) }));
+            }}
+          >
+            {SCHOOL_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} {p.zh}
+                {p.verified ? '' : ' (unverified)'}
+              </option>
+            ))}
+            <option value="custom" disabled>
+              Custom
+            </option>
+          </select>
+        </div>
+        <p className="hint">
+          {presetOf(v.ruleset)?.source ?? 'Your own combination of the settings below.'}
+        </p>
         {(Object.keys(RULE_FIELDS) as (keyof Ruleset)[]).map((key) => {
           const f = RULE_FIELDS[key]!;
           return (
-            <label key={key} className="rule">
-              {f.label}
+            <div key={key} className="rule">
+              <label htmlFor={`rule-${key}`}>{f.label}</label>
               <select
+                id={`rule-${key}`}
                 value={String(v.ruleset[key])}
                 onChange={(e) => setRule(key, e.target.value as never)}
               >
@@ -353,7 +382,7 @@ export function BirthForm({
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           );
         })}
         <label className="check">

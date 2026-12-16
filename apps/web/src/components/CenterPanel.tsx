@@ -6,6 +6,7 @@ import {
   hourRange,
   langOf,
   lunarDateLabel,
+  presetName,
   starLabel,
   stemBranchLabel,
 } from '../lib/labels';
@@ -91,7 +92,9 @@ export function CenterPanel({
           ))}
         </ul>
       )}
-      <p className="center-note">Ages are East Asian reckoning (虛歲): 1 at birth.</p>
+      <p className="center-note">
+        School: {presetName(chart.ruleset)}. Ages are East Asian reckoning (虛歲): 1 at birth.
+      </p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { overlayByBranch, overlayTransformations } from '../lib/overlay';
 import { BRANCHES_IN_READING_ORDER, GRID_POSITION, innerAnchor } from '../lib/grid';
 import { highlightOf, threeSquares } from '../lib/threeSquares';
 import { CenterPanel } from './CenterPanel';
+import { Minimap } from './Minimap';
 import { PalaceCell } from './PalaceCell';
 
 /** Lines joining the selected palace to its opposite and trine palaces. */
@@ -66,32 +67,35 @@ export function ChartGrid({
     [horoscope],
   );
   return (
-    <div
-      className="chart-grid"
-      data-testid="chart-grid"
-      data-overlay={horoscope ? 'on' : undefined}
-    >
-      {BRANCHES_IN_READING_ORDER.map((b) => (
-        <PalaceCell
-          key={b}
-          palace={chart.palaces[b]!}
+    <>
+      <Minimap chart={chart} mode={mode} selected={selected} onSelect={(b) => onSelect(b)} />
+      <div
+        className="chart-grid"
+        data-testid="chart-grid"
+        data-overlay={horoscope ? 'on' : undefined}
+      >
+        {BRANCHES_IN_READING_ORDER.map((b) => (
+          <PalaceCell
+            key={b}
+            palace={chart.palaces[b]!}
+            mode={mode}
+            highlight={highlightOf(selected, b)}
+            selected={selected === b}
+            onSelect={() => onSelect(selected === b ? null : b)}
+            overlay={overlay?.[b]}
+            overlayTransformations={transforms}
+          />
+        ))}
+        <CenterPanel
+          chart={chart}
           mode={mode}
-          highlight={highlightOf(selected, b)}
-          selected={selected === b}
-          onSelect={() => onSelect(selected === b ? null : b)}
-          overlay={overlay?.[b]}
-          overlayTransformations={transforms}
+          background={
+            // Keyed by the selection so the lines grow again from each new palace.
+            selected !== null ? <ThreeSquaresLines key={selected} selected={selected} /> : null
+          }
         />
-      ))}
-      <CenterPanel
-        chart={chart}
-        mode={mode}
-        background={
-          // Keyed by the selection so the lines grow again from each new palace.
-          selected !== null ? <ThreeSquaresLines key={selected} selected={selected} /> : null
-        }
-      />
-    </div>
+      </div>
+    </>
   );
 }
 

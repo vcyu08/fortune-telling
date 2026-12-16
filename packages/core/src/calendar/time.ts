@@ -139,6 +139,11 @@ export interface NormalizeResult {
 
 const BOUNDARY_WINDOW_MINUTES = 10;
 
+/** Hour boundaries in minutes after midnight: 丑 starts at 01:00, …, 子 at 23:00. */
+export const HOUR_BOUNDARIES: readonly number[] = [
+  60, 180, 300, 420, 540, 660, 780, 900, 1020, 1140, 1260, 1380,
+];
+
 export function normalizeTime(
   date: { year: number; month: number; day: number },
   time: { hour: number; minute: number },
@@ -177,7 +182,7 @@ export function normalizeTime(
   }
 
   const minutes = used.hour * 60 + used.minute;
-  const boundaries = [60, 180, 300, 420, 540, 660, 780, 900, 1020, 1140, 1260, 1380];
+  const boundaries = [...HOUR_BOUNDARIES];
   if (ruleset.lateZiHour === 'sameDay') boundaries.push(0, 1440);
   const nearHourBoundary = boundaries.some((b) => Math.abs(minutes - b) <= BOUNDARY_WINDOW_MINUTES);
   if (nearHourBoundary) {

@@ -3,7 +3,15 @@
  * Pure and deterministic: no I/O, no clock, no randomness.
  */
 import { calendarFacts, lunarToSolar } from '../calendar/lunar';
-import { formatLocal, normalizeTime, parseDate, parseTime } from '../calendar/time';
+import {
+  HOUR_BOUNDARIES,
+  fieldsOf,
+  formatLocal,
+  normalizeTime,
+  parseDate,
+  parseTime,
+  utcMs,
+} from '../calendar/time';
 import { toBranch } from '../cycles';
 import { rulesetWarnings } from '../rules/presets';
 import type {
@@ -158,4 +166,42 @@ export function computeCandidateCharts(input: ChartInput, ruleset: Ruleset): Cha
       rulesetWarnings(ruleset),
     );
   });
+}
+
+/**
+ * When the birth time is near an hour boundary, the chart for the hour on the
+ * other side of it (PLAN.md §10), computed for 15 minutes past the boundary.
+ * Returns null when the time is not near a boundary or is unknown.
+ */
+export function computeAdjacentHourChart(input: ChartInput, ruleset: Ruleset): Chart | null {
+  if (input.time === undefined) return null;
+  const chart = computeChart(input, ruleset);
+  if (!chart.time?.nearHourBoundary) return null;
+
+  const used = chart.time.used; // "YYYY-MM-DD HH:MM", after DST and true-solar corrections
+  const minutes = Number(used.slice(11, 13)) * 60 + Number(used.slice(14, 16));
+  const boundaries = [...HOUR_BOUNDARIES, ...(ruleset.lateZiHour === 'sameDay' ? [0, 1440] : [])];
+  const nearest = boundaries.reduce((a, b) =>
+    Math.abs(minutes - b) < Math.abs(minutes - a) ? b : a,
+  );
+  const target = minutes < nearest ? nearest + 15 : nearest - 15;
+
+  // Shift the clock time given by the same amount; the corrections barely change in 25 minutes.
+  const date = solarDateOf(input);
+  const time = parseTime(input.time);
+  const shifted = fieldsOf(
+    utcMs(date.year, date.month, date.day, time.hour, time.minute + (target - minutes)),
+  );
+  const p = (n: number, w = 2) => String(n).padStart(w, '0');
+  return computeChart(
+    {
+      ...input,
+      birth: {
+        calendar: 'solar',
+        date: `${p(shifted.year, 4)}-${p(shifted.month)}-${p(shifted.day)}`,
+      },
+      time: `${p(shifted.hour)}:${p(shifted.minute)}`,
+    },
+    ruleset,
+  );
 }

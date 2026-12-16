@@ -1,5 +1,5 @@
 import type { LabelMode, Palace } from '@zwds/core';
-import { PALACE_TERMS } from '@zwds/core';
+import { PALACE_ROLES, PALACE_TERMS } from '@zwds/core';
 import { GRID_POSITION } from '../lib/grid';
 import { isMajorStar, langOf, palaceLabel, stemBranchLabel } from '../lib/labels';
 import {
@@ -50,7 +50,15 @@ export function PalaceCell({
       data-branch={palace.branch}
       data-role={palace.role}
       data-highlight={highlight ?? undefined}
-      style={{ gridRow: row, gridColumn: col }}
+      id={`palace-${palace.branch}`}
+      // On phones the grid becomes a list in role order (Life first).
+      style={
+        {
+          gridRow: row,
+          gridColumn: col,
+          '--role-order': PALACE_ROLES.indexOf(palace.role),
+        } as React.CSSProperties
+      }
       aria-label={[
         `${roleEn} palace, ${stemBranchLabel(palace.stem, palace.branch, 'en')}, ages ${palace.decade.startAge} to ${palace.decade.endAge}`,
         overlay &&

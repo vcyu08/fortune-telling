@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist/**', '**/coverage/**', '**/node_modules/**']),
+  globalIgnores(['**/dist/**', '**/dist-e2e/**', '**/coverage/**', '**/node_modules/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -22,5 +22,11 @@ export default defineConfig([
   {
     files: ['*.js', '**/*.config.{js,ts}', '**/scripts/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['apps/web/sw/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.serviceworker, __PRECACHE__: 'readonly', __VERSION__: 'readonly' },
+    },
   },
 ]);

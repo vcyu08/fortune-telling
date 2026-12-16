@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('phone layout', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Try an example' }).tap();
+    await expect(page.getByTestId('chart-grid')).toBeVisible();
+  });
+
+  test('fits the screen without sideways scrolling', async ({ page }) => {
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBe(390);
+  });
+
+  test('lists palaces in role order, Life first, under the chart details', async ({ page }) => {
+    const order = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.chart-grid > *')]
+        .map((el) => ({
+          top: el.getBoundingClientRect().top,
+          role: el.dataset.role ?? (el.classList.contains('center') ? 'centre' : '?'),
+        }))
+        .sort((a, b) => a.top - b.top)
+        .map((x) => x.role),
+    );
+    expect(order).toEqual([
+      'centre',
+      'life',
+      'siblings',
+      'spouse',
+      'children',
+      'wealth',
+      'health',
+      'travel',
+      'friends',
+      'career',
+      'property',
+      'fortune',
+      'parents',
+    ]);
+  });
+
+  test('the minimap selects a palace, scrolls to it and stays in view', async ({ page }) => {
+    const map = page.getByRole('navigation', { name: 'Palace map' });
+    await map.getByRole('button', { name: 'Career palace' }).tap();
+    const career = page.locator('.palace[data-role="career"]');
+    await expect(career).toHaveAttribute('data-highlight', 'self');
+    await expect(career).toBeInViewport();
+    await expect(map).toBeInViewport();
+    // The palace is not hidden under the header and minimap.
+    const mapBottom = (await map.boundingBox())!.y + (await map.boundingBox())!.height;
+    expect((await career.boundingBox())!.y).toBeGreaterThanOrEqual(mapBottom - 1);
+  });
+
+  test('phone layout looks right', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByTestId('chart-grid')).toHaveScreenshot('phone-list.png');
+  });
+});
