@@ -3,6 +3,7 @@ import type {
   Brightness,
   BureauElement,
   MajorStarId,
+  MovingStarId,
   PalaceRole,
   Transformation,
 } from '../types';
@@ -421,4 +422,87 @@ export function label(term: Term, mode: LabelMode, preferShort = false): string 
     case 'en':
       return preferShort ? term.enShort : term.en;
   }
+}
+
+/** The overlay layers and the small limit. */
+export const OVERLAY_TERMS: Record<'decade' | 'childLimit' | 'year' | 'smallLimit', Term> = {
+  decade: {
+    zhHant: '大限',
+    zhHans: '大限',
+    pinyin: 'Dà Xiàn',
+    en: 'Decade',
+    enShort: 'D',
+    gloss:
+      'The ten-year period (大限) in effect. Its palace acts as a second Life palace for those years, with its own Four Transformations.',
+  },
+  childLimit: {
+    zhHant: '童限',
+    zhHans: '童限',
+    pinyin: 'Tóng Xiàn',
+    en: 'Child limit',
+    enShort: 'C',
+    gloss:
+      'Before the first decade starts, each early year is read from a fixed palace: age 1 Life, 2 Wealth, 3 Health, 4 Spouse, 5 Fortune, 6 Career.',
+  },
+  year: {
+    zhHant: '流年',
+    zhHans: '流年',
+    pinyin: 'Liú Nián',
+    en: 'Annual',
+    enShort: 'A',
+    gloss:
+      'The year in focus (流年). The palace of the year’s branch acts as that year’s Life palace, and the year’s stem sets its Four Transformations.',
+  },
+  smallLimit: {
+    zhHant: '小限',
+    zhHans: '小限',
+    pinyin: 'Xiǎo Xiàn',
+    en: 'Small limit',
+    enShort: 'S',
+    gloss:
+      'A second one-year palace (小限) that moves one palace per year of age from a starting point set by the birth year.',
+  },
+};
+
+const MOVING_BASE: Record<
+  MovingStarId,
+  { zhHant: string; zhHans: string; pinyin: string; enShort: string; star: AuxStarId }
+> = {
+  lu: { zhHant: '祿', zhHans: '禄', pinyin: 'Lù', enShort: 'Lu', star: 'lucun' },
+  yang: { zhHant: '羊', zhHans: '羊', pinyin: 'Yáng', enShort: 'Yang', star: 'qingyang' },
+  tuo: { zhHant: '陀', zhHans: '陀', pinyin: 'Tuó', enShort: 'Tuo', star: 'tuoluo' },
+  chang: { zhHant: '昌', zhHans: '昌', pinyin: 'Chāng', enShort: 'Chang', star: 'wenchang' },
+  qu: { zhHant: '曲', zhHans: '曲', pinyin: 'Qǔ', enShort: 'Qu', star: 'wenqu' },
+  kui: { zhHant: '魁', zhHans: '魁', pinyin: 'Kuí', enShort: 'Kui', star: 'tiankui' },
+  yue: { zhHant: '鉞', zhHans: '钺', pinyin: 'Yuè', enShort: 'Yue', star: 'tianyue' },
+  ma: { zhHant: '馬', zhHans: '马', pinyin: 'Mǎ', enShort: 'Ma', star: 'tianma' },
+  luan: { zhHant: '鸞', zhHans: '鸾', pinyin: 'Luán', enShort: 'Luan', star: 'hongluan' },
+  xi: { zhHant: '喜', zhHans: '喜', pinyin: 'Xǐ', enShort: 'Xi', star: 'tianxi' },
+};
+
+/** The natal star a moving star mirrors. */
+export function movingStarBase(id: MovingStarId): AuxStarId {
+  return MOVING_BASE[id].star;
+}
+
+/**
+ * Term for a moving star: 運 (decade) or 流 (annual) + the star's character,
+ * e.g. 流羊 "Annual Qing Yang".
+ */
+export function movingStarTerm(id: MovingStarId, layer: 'decade' | 'year'): Term {
+  const base = MOVING_BASE[id];
+  const star = AUX_STAR_TERMS[base.star];
+  const decade = layer === 'decade';
+  const [zhHant, zhHans, pinyin] = decade ? ['運', '运', 'Yùn'] : ['流', '流', 'Liú'];
+  const en = `${decade ? 'Decade' : 'Annual'} ${star.enShort}`;
+  return {
+    zhHant: zhHant + base.zhHant,
+    zhHans: zhHans + base.zhHans,
+    pinyin: `${pinyin} ${base.pinyin}`,
+    en,
+    enShort: base.enShort,
+    gloss: `The ${decade ? 'decade' : 'annual'} counterpart of ${star.enShort}, placed from the ${
+      decade ? 'decade palace’s' : 'year’s'
+    } stem and branch. ${star.gloss ?? ''}`.trim(),
+  };
 }

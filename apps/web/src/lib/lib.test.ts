@@ -5,6 +5,17 @@ import { emptyForm, exampleForm, toChartInput, validate } from './form';
 import { BRANCHES_IN_READING_ORDER, GRID_POSITION, innerAnchor } from './grid';
 import { hourRange, lunarDateLabel, palaceLabel, stemBranchLabel } from './labels';
 import { highlightOf, threeSquares } from './threeSquares';
+import { computeChart, computeHoroscope } from '@zwds/core';
+import {
+  badgeMark,
+  layerMark,
+  lifeYears,
+  overlayByBranch,
+  overlayRoleLabel,
+  overlayTransformations,
+  periodOfAge,
+  periodsOf,
+} from './overlay';
 
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 const br = (c: string) => BRANCHES.indexOf(c) as Branch;
@@ -168,5 +179,70 @@ describe('form', () => {
 
   it('starts with the default ruleset', () => {
     expect(emptyForm().ruleset).toEqual(DEFAULT_RULESET);
+  });
+});
+
+describe('overlay helpers', () => {
+  const chart = computeChart(
+    { birth: { calendar: 'solar', date: '2024-02-20' }, time: '10:00', tz: 'UTC', gender: 'male' },
+    DEFAULT_RULESET,
+  );
+
+  it('lists the child-limit years, then twelve decades, ending at 120', () => {
+    const periods = periodsOf(chart);
+    expect(periods[0]).toEqual({ kind: 'childLimit', startAge: 1, endAge: 3 });
+    expect(periods.slice(1).map((p) => p.startAge)).toEqual([
+      4, 14, 24, 34, 44, 54, 64, 74, 84, 94, 104, 114,
+    ]);
+    expect(periods.at(-1)!.endAge).toBe(120);
+    expect(periodOfAge(periods, 11)!.startAge).toBe(4);
+    expect(periodOfAge(periods, 2)!.kind).toBe('childLimit');
+  });
+
+  it('has a one-year child limit for a Water 2 bureau, the shortest there is', () => {
+    const water = computeChart(
+      {
+        birth: { calendar: 'solar', date: '1990-01-01' },
+        time: '00:30',
+        tz: 'UTC',
+        gender: 'female',
+      },
+      DEFAULT_RULESET,
+    );
+    expect(water.bureau.number).toBe(2);
+    const periods = periodsOf(water);
+    expect(periods[0]).toEqual({ kind: 'childLimit', startAge: 1, endAge: 1 });
+    expect(periods[1]!.startAge).toBe(2);
+  });
+
+  it('converts between year and 虛歲 age', () => {
+    const life = lifeYears(chart);
+    expect(life.birthYear).toBe(2024);
+    expect(life.ageInYear(2034)).toBe(11);
+    expect(life.yearOfAge(120)).toBe(2143);
+    expect(life.inRange(2023)).toBe(false);
+    expect(life.inRange(2143)).toBe(true);
+    expect(life.inRange(2144)).toBe(false);
+  });
+
+  it('groups 20 moving stars and 8 transformations by palace and star', () => {
+    const h = computeHoroscope(chart, 2034);
+    const byBranch = overlayByBranch(h);
+    expect(byBranch.flatMap((o) => o.moving)).toHaveLength(20);
+    expect(byBranch.filter((o) => o.isSmallLimit)).toHaveLength(1);
+    const t = overlayTransformations(h);
+    expect(t.get('pojun')).toEqual([
+      { transformation: 'lu', layer: 'decade' },
+      { transformation: 'quan', layer: 'year' },
+    ]);
+  });
+
+  it('labels layers', () => {
+    expect([layerMark('decade', 'en'), layerMark('year', 'en')]).toEqual(['D', 'A']);
+    expect([layerMark('decade', 'zh'), layerMark('year', 'zh')]).toEqual(['大', '流']);
+    expect([badgeMark('decade', 'zh'), badgeMark('year', 'zh')]).toEqual(['限', '年']);
+    expect(overlayRoleLabel('career', 'zh')).toBe('官');
+    expect(overlayRoleLabel('friends', 'zh')).toBe('交');
+    expect(overlayRoleLabel('career', 'en')).toBe('Career');
   });
 });

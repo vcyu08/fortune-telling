@@ -69,6 +69,24 @@ export const AUX_STARS = [
 /** The v1 auxiliary and malefic stars (PLAN.md §4.6). */
 export type AuxStarId = (typeof AUX_STARS)[number];
 
+/**
+ * Moving stars of the decade and annual overlays (運 / 流 + this star):
+ * 祿 羊 陀 昌 曲 魁 鉞 馬 鸞 喜.
+ */
+export const MOVING_STARS = [
+  'lu',
+  'yang',
+  'tuo',
+  'chang',
+  'qu',
+  'kui',
+  'yue',
+  'ma',
+  'luan',
+  'xi',
+] as const;
+export type MovingStarId = (typeof MOVING_STARS)[number];
+
 /** Minor stars arrive in Phase 5; the union grows then. */
 export type StarId = MajorStarId | AuxStarId;
 
@@ -176,4 +194,36 @@ export interface Chart {
   /** Length 12, indexed by Branch. */
   palaces: Palace[];
   warnings: string[];
+}
+
+/** decade = 大限, childLimit = 童限 (before the first decade), year = 流年. */
+export type OverlayKind = 'decade' | 'childLimit' | 'year';
+
+export interface OverlayLayer {
+  kind: OverlayKind;
+  /** The layer's own Life palace. */
+  lifePalace: Branch;
+  /** Stem and branch of the layer: the palace's for a decade, the year's for a year. */
+  stem: Stem;
+  branch: Branch;
+  /** The layer's role for each branch (length 12, indexed by Branch). */
+  roles: PalaceRole[];
+  /** The layer's Four Transformations, on natal stars. */
+  transformations: { star: StarId; transformation: Transformation; branch: Branch }[];
+  movingStars: { id: MovingStarId; branch: Branch }[];
+  /** Age range covered: a decade, the child-limit year, or the single year. */
+  ages: { startAge: number; endAge: number };
+}
+
+/** Time overlays for one year of life (PLAN.md §4.10, step 23). */
+export interface Horoscope {
+  /** The lunar year shown (Gregorian number of the year it mostly overlaps). */
+  year: number;
+  /** East Asian age (虛歲) in that year. */
+  age: number;
+  yearPillar: Pillar;
+  decade: OverlayLayer;
+  annual: OverlayLayer;
+  /** The 小限 palace for this age. */
+  smallLimit: Branch;
 }

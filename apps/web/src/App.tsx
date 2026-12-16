@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   TRANSFORMATIONS,
   TRANSFORMATION_TERMS,
   computeCandidateCharts,
   computeChart,
+  computeHoroscope,
   toBranch,
   type Branch,
   type Chart,
@@ -13,8 +14,10 @@ import { BirthForm } from './components/BirthForm';
 import { ChartGrid, EmptyGrid } from './components/ChartGrid';
 import { GlossaryProvider } from './components/Glossary';
 import { LabelModeToggle } from './components/LabelModeToggle';
+import { Timeline } from './components/Timeline';
 import { emptyForm, toChartInput, type FormValues } from './lib/form';
 import { branchLabel, hourRange, langOf, transformationLabel } from './lib/labels';
+import { badgeMark, layerMark, layerName } from './lib/overlay';
 
 interface Drawn {
   charts: Chart[];
@@ -40,6 +43,8 @@ export function App() {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   const [selected, setSelected] = useState<Branch | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The year whose overlays are shown; null shows the natal chart alone. */
+  const [year, setYear] = useState<number | null>(null);
 
   const draw = (v: FormValues) => {
     try {
@@ -49,6 +54,7 @@ export function App() {
           ? { charts: computeCandidateCharts(input, v.ruleset), candidate: 0 }
           : { charts: [computeChart(input, v.ruleset)], candidate: null };
       setDrawn(next);
+      setYear(null);
       setSelected(next.charts[next.candidate ?? 0]!.lifePalace);
       setError(null);
     } catch (e) {
@@ -57,6 +63,10 @@ export function App() {
   };
 
   const chart = drawn ? drawn.charts[drawn.candidate ?? 0]! : null;
+  const horoscope = useMemo(
+    () => (chart && year !== null ? computeHoroscope(chart, year) : null),
+    [chart, year],
+  );
 
   return (
     <GlossaryProvider>
@@ -113,8 +123,15 @@ export function App() {
 
           {chart ? (
             <>
-              <ChartGrid chart={chart} mode={mode} selected={selected} onSelect={setSelected} />
-              <ul className="legend" aria-label="Transformations">
+              <ChartGrid
+                chart={chart}
+                mode={mode}
+                selected={selected}
+                onSelect={setSelected}
+                horoscope={horoscope}
+              />
+              <Timeline chart={chart} mode={mode} year={year} onYear={setYear} />
+              <ul className="legend" aria-label="Legend">
                 {TRANSFORMATIONS.map((t) => (
                   <li key={t}>
                     <span className={`badge badge-${t}`} lang={langOf(mode)}>
@@ -123,6 +140,18 @@ export function App() {
                     {TRANSFORMATION_TERMS[t].en}
                   </li>
                 ))}
+                {horoscope &&
+                  (['decade', 'year'] as const).map((layer) => (
+                    <li key={layer} className="legend-layer" data-layer={layer}>
+                      <span className="layer-mark" lang={langOf(mode)}>
+                        {/* Chinese uses 大/流 on palace roles and 限/年 on badges. */}
+                        {mode === 'zh'
+                          ? `${layerMark(layer, mode)} ${badgeMark(layer, mode)}`
+                          : layerMark(layer, mode)}
+                      </span>{' '}
+                      {layerName(layer)}
+                    </li>
+                  ))}
                 <li className="legend-tip">
                   Select a palace name to highlight its three directions and four squares.
                 </li>

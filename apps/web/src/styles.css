@@ -20,6 +20,8 @@
   --ke: #2c5c9c;
   --ji: #b23a2b;
   --malefic: #8a4b3a;
+  --decade: #8a5a00; /* overlay layers: ochre and teal, clear of the 四化 colours */
+  --annual: #0e6e74;
   --warning-bg: #fbf1d8;
   --warning-line: #e3cf9b;
   --error-bg: #fbebe7;
@@ -82,6 +84,8 @@
     --ke: #6f9be0;
     --ji: #e06a58;
     --malefic: #d39a86;
+    --decade: #e0aa4c;
+    --annual: #55c4c4;
     --warning-bg: #3a311d;
     --warning-line: #6b5a2e;
     --error-bg: #3d2420;
@@ -688,6 +692,7 @@ button {
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'title title'
+    'roles roles'
     'ages sb';
   align-items: end;
   gap: 0 0.5rem;
@@ -1025,6 +1030,286 @@ button {
   .pills button:active,
   .star-button:active,
   .palace-select:active {
+    transform: none;
+  }
+}
+
+/* ─── Time overlays ───────────────────────────────────────────────────── */
+
+[data-layer='decade'] {
+  --layer: var(--decade);
+}
+[data-layer='year'] {
+  --layer: var(--annual);
+}
+[data-layer='small'] {
+  --layer: var(--muted);
+}
+
+.layer-mark {
+  font-size: 0.58rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: var(--layer);
+  margin-right: 0.08rem;
+}
+
+.layer-mark:lang(zh-Hant) {
+  font-size: 0.66rem;
+}
+
+/* Overlay transformations: outlined, so they never read as natal ones.
+   Decade badges are dashed, annual ones solid. */
+.badge-overlay {
+  background: none;
+  color: var(--badge);
+  box-shadow: inset 0 0 0 1px var(--badge);
+  padding: 0 0.22rem;
+}
+.badge-overlay[data-layer='decade'] {
+  box-shadow: none;
+  outline: 1px dashed var(--badge);
+  outline-offset: -1px;
+}
+.badge-overlay.badge-lu {
+  --badge: var(--lu);
+}
+.badge-overlay.badge-quan {
+  --badge: var(--quan);
+}
+.badge-overlay.badge-ke {
+  --badge: var(--ke);
+}
+.badge-overlay.badge-ji {
+  --badge: var(--ji);
+}
+.badge-overlay .layer-mark {
+  margin-right: 0.12rem;
+}
+@media (prefers-color-scheme: dark) {
+  .badge-overlay {
+    color: var(--badge);
+  }
+}
+
+.stars-moving {
+  gap: 0 0.4rem;
+}
+
+.star-moving .star-name,
+.star-moving.star-malefic .star-name {
+  font-size: 0.72rem;
+  font-weight: 550;
+  color: var(--layer);
+}
+
+.overlay-roles {
+  grid-area: roles;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.15rem 0 0.1rem;
+}
+
+.role-tag {
+  font-size: 0.68rem;
+  line-height: 1.4;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  color: var(--layer);
+  background: color-mix(in srgb, var(--layer) 11%, transparent);
+  white-space: nowrap;
+}
+
+.role-tag[data-life] {
+  background: var(--layer);
+  color: var(--paper-raised);
+  font-weight: 650;
+}
+
+.role-tag[data-life] .layer-mark {
+  color: inherit;
+}
+
+/* The decade and annual Life palaces carry a bar in their layer's colour. */
+.palace[data-decade-life]::before,
+.palace[data-annual-life]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.palace[data-decade-life]::before {
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--decade);
+}
+.palace[data-annual-life]::after {
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--annual);
+}
+
+/* New overlay marks fade in where they land. */
+.badge-overlay,
+.star-moving,
+.overlay-roles {
+  animation: line-fade 220ms ease both;
+}
+
+.legend-layer .layer-mark {
+  font-size: 0.75rem;
+}
+
+/* Timeline: decade strip over a year strip. */
+
+.timeline {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-raised);
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.timeline-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+}
+
+.timeline-summary {
+  flex: 1;
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.timeline-actions button {
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform var(--press) ease-out;
+}
+
+.timeline-actions button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper-raised);
+  font-weight: 600;
+}
+
+.timeline-actions button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.timeline-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.timeline-decades,
+.timeline-years {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(3.6rem, 1fr);
+  gap: 0.3rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.timeline-years {
+  margin-top: 0.4rem;
+}
+
+.timeline-decades button,
+.timeline-years button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill);
+  cursor: pointer;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform var(--press) ease-out;
+}
+
+.timeline-decades button:active,
+.timeline-years button:active {
+  transform: scale(0.95);
+}
+
+.timeline-decades button[data-kind='childLimit'] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.timeline-decades button[aria-checked='true'] {
+  background: var(--decade);
+  color: var(--paper-raised);
+  box-shadow: none;
+}
+
+.timeline-years button[aria-checked='true'] {
+  background: var(--annual);
+  color: var(--paper-raised);
+}
+
+.period-ages,
+.year-number {
+  font-size: 0.82rem;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+}
+
+.period-detail,
+.year-detail {
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+
+/* This calendar year: a dot under the year. */
+.timeline-years button[data-now] .year-number::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 1px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.timeline-years button[data-now] {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-actions button:active:not(:disabled),
+  .timeline-decades button:active,
+  .timeline-years button:active {
     transform: none;
   }
 }

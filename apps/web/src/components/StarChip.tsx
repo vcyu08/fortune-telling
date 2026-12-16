@@ -10,16 +10,20 @@ import {
   starTerm,
   transformationLabel,
 } from '../lib/labels';
+import { badgeMark, layerName, type OverlayTransformation } from '../lib/overlay';
 import { useTermTrigger } from './Glossary';
 
 export function StarChip({
   star,
   mode,
   palaceKey,
+  overlay,
 }: {
   star: StarPlacement;
   mode: LabelMode;
   palaceKey: string;
+  /** Decade and annual transformations that fall on this star. */
+  overlay?: OverlayTransformation[] | undefined;
 }) {
   const term = starTerm(star.id);
   const trigger = useTermTrigger(`${palaceKey}:${star.id}`, term, starKind(star.id));
@@ -29,6 +33,10 @@ export function StarChip({
     term.en,
     star.brightness && `brightness ${brightnessLabel(star.brightness, 'en')}`,
     t && `Hua ${TRANSFORMATION_TERMS[t].enShort} (${TRANSFORMATION_TERMS[t].en})`,
+    ...(overlay ?? []).map(
+      (o) =>
+        `${layerName(o.layer)} Hua ${TRANSFORMATION_TERMS[o.transformation].enShort} (${TRANSFORMATION_TERMS[o.transformation].en})`,
+    ),
   ]
     .filter(Boolean)
     .join(', ');
@@ -57,6 +65,18 @@ export function StarChip({
             {transformationLabel(t, mode)}
           </span>
         )}
+        {overlay?.map((o) => (
+          <span
+            key={o.layer}
+            className={`badge badge-overlay badge-${o.transformation}`}
+            data-layer={o.layer}
+            lang={langOf(mode)}
+            aria-hidden="true"
+          >
+            <span className="layer-mark">{badgeMark(o.layer, mode)}</span>
+            {transformationLabel(o.transformation, mode)}
+          </span>
+        ))}
       </button>
     </li>
   );

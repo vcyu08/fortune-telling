@@ -2,8 +2,16 @@ import type { LabelMode, Palace } from '@zwds/core';
 import { PALACE_TERMS } from '@zwds/core';
 import { GRID_POSITION } from '../lib/grid';
 import { isMajorStar, langOf, palaceLabel, stemBranchLabel } from '../lib/labels';
+import {
+  layerMark,
+  layerName,
+  overlayRoleLabel,
+  type OverlayTransformations,
+  type PalaceOverlay,
+} from '../lib/overlay';
 import type { Highlight } from '../lib/threeSquares';
 import { useTermTrigger } from './Glossary';
+import { MovingStarChip } from './MovingStarChip';
 import { StarChip } from './StarChip';
 
 export function PalaceCell({
@@ -12,12 +20,16 @@ export function PalaceCell({
   highlight,
   selected,
   onSelect,
+  overlay,
+  overlayTransformations,
 }: {
   palace: Palace;
   mode: LabelMode;
   highlight: Highlight;
   selected: boolean;
   onSelect: () => void;
+  overlay?: PalaceOverlay | undefined;
+  overlayTransformations?: OverlayTransformations | undefined;
 }) {
   const { row, col } = GRID_POSITION[palace.branch];
   const key = `p${palace.branch}`;
@@ -39,12 +51,27 @@ export function PalaceCell({
       data-role={palace.role}
       data-highlight={highlight ?? undefined}
       style={{ gridRow: row, gridColumn: col }}
-      aria-label={`${roleEn} palace, ${stemBranchLabel(palace.stem, palace.branch, 'en')}, ages ${palace.decade.startAge} to ${palace.decade.endAge}`}
+      aria-label={[
+        `${roleEn} palace, ${stemBranchLabel(palace.stem, palace.branch, 'en')}, ages ${palace.decade.startAge} to ${palace.decade.endAge}`,
+        overlay &&
+          `decade ${palaceLabel(overlay.decadeRole, 'en')}, annual ${palaceLabel(overlay.annualRole, 'en')}`,
+        overlay?.isSmallLimit && 'small limit',
+      ]
+        .filter(Boolean)
+        .join('; ')}
+      data-decade-life={overlay?.decadeRole === 'life' || undefined}
+      data-annual-life={overlay?.annualRole === 'life' || undefined}
       onClick={onSelect}
     >
       <ul className="stars stars-majors">
         {majors.map((s) => (
-          <StarChip key={s.id} star={s} mode={mode} palaceKey={key} />
+          <StarChip
+            key={s.id}
+            star={s}
+            mode={mode}
+            palaceKey={key}
+            overlay={overlayTransformations?.get(s.id)}
+          />
         ))}
         {majors.length === 0 && (
           <li className="star-empty" aria-label="No major star">
@@ -54,9 +81,28 @@ export function PalaceCell({
       </ul>
       <ul className="stars stars-minors">
         {minors.map((s) => (
-          <StarChip key={s.id} star={s} mode={mode} palaceKey={key} />
+          <StarChip
+            key={s.id}
+            star={s}
+            mode={mode}
+            palaceKey={key}
+            overlay={overlayTransformations?.get(s.id)}
+          />
         ))}
       </ul>
+      {overlay && overlay.moving.length > 0 && (
+        <ul className="stars stars-moving" aria-label="Moving stars">
+          {overlay.moving.map((m) => (
+            <MovingStarChip
+              key={`${m.layer}:${m.id}`}
+              id={m.id}
+              layer={m.layer}
+              mode={mode}
+              palaceKey={key}
+            />
+          ))}
+        </ul>
+      )}
       <div className="palace-foot">
         <div className="palace-title">
           <button
@@ -80,6 +126,33 @@ export function PalaceCell({
             </span>
           )}
         </div>
+        {overlay && (
+          <div className="overlay-roles">
+            {(
+              [
+                ['decade', overlay.decadeRole],
+                ['year', overlay.annualRole],
+              ] as const
+            ).map(([layer, role]) => (
+              <span
+                key={layer}
+                className="role-tag"
+                data-layer={layer}
+                data-life={role === 'life' || undefined}
+                lang={langOf(mode)}
+                title={`${layerName(layer)} ${palaceLabel(role, 'en')}`}
+              >
+                <span className="layer-mark">{layerMark(layer, mode)}</span>
+                {overlayRoleLabel(role, mode)}
+              </span>
+            ))}
+            {overlay.isSmallLimit && (
+              <span className="role-tag" data-layer="small" title="Small limit (小限) this year">
+                {mode === 'zh' ? '小限' : 'Small limit'}
+              </span>
+            )}
+          </div>
+        )}
         <span className="palace-ages" title="Decade (大限), East Asian age">
           {palace.decade.startAge}–{palace.decade.endAge}
         </span>

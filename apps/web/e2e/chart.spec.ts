@@ -71,3 +71,42 @@ test('no console errors while using the app', async ({ page }) => {
   await page.locator('.palace[data-role="wealth"] .palace-select').click();
   expect(errors).toEqual([]);
 });
+
+test.describe('time overlays', () => {
+  // Tall enough that the whole chart panel fits without scrolling under the sticky header.
+  test.use({ viewport: { width: 1360, height: 1300 } });
+
+  test.beforeEach(async ({ page }) => {
+    // A fixed clock, so "This year" and its marker do not drift as real time passes.
+    await page.clock.setFixedTime(new Date('2034-07-01T12:00:00Z'));
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Try an example' }).click();
+    await page.getByRole('button', { name: 'This year' }).click();
+    await page.mouse.move(0, 0);
+    await expect(page.getByTestId('chart-grid')).toHaveAttribute('data-overlay', 'on');
+  });
+
+  test('2034 overlay looks right', async ({ page }) => {
+    await expect(page.locator('.chart-panel')).toHaveScreenshot('overlay-2034-en.png');
+  });
+
+  test('2034 overlay looks right in Chinese', async ({ page }) => {
+    await page.getByRole('radio', { name: '中文' }).click();
+    await page.mouse.move(0, 0);
+    await expect(page.locator('.chart-panel')).toHaveScreenshot('overlay-2034-zh.png');
+  });
+
+  test('arrow keys scrub through the years', async ({ page }) => {
+    const years = page.getByRole('radiogroup', { name: 'Year' });
+    await years.getByRole('radio', { name: '2036, age 13' }).click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(years.getByRole('radio', { name: '2038, age 15' })).toBeFocused();
+    await expect(years.getByRole('radio', { name: '2038, age 15' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    // 2038 is 戊午: the annual Life palace moves to 午.
+    await expect(page.locator('.palace[data-annual-life]')).toHaveAttribute('data-branch', '6');
+  });
+});

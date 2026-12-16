@@ -42,6 +42,41 @@ transformations, decades, small limits, Life and Body Masters).
 - The oracle found one engine bug (late-Zi shift on 31 December lost a year),
   now fixed with a regression test.
 
+## Time overlays (Phase 3)
+
+`computeHoroscope(chart, year)` builds the decade and annual layers for one lunar year
+of life (ages 1–120, 虛歲, counted from the chart's own year pillar, so a Li Chun
+chart counts from the Li Chun year).
+
+- **Decade (大限):** the palace whose decade contains the age. Its stem sets the
+  decade's Four Transformations and moving stars (運祿, 運羊 …); the roles count from it
+  as a second Life palace.
+- **Child limit (童限):** before the first decade (ages 1 to bureau − 1; at least age 1,
+  since the smallest bureau is 2) the decade layer uses a fixed palace for each age:
+  1 Life, 2 Wealth, 3 Health, 4 Spouse, 5 Fortune, 6 Career.
+- **Annual (流年):** the palace at the year branch is the annual Life palace. The year
+  stem sets the annual transformations and moving stars (流祿, 流羊 …).
+- **Moving stars**, the same rules for both layers, from the layer's stem and branch:
+  祿 羊 陀 魁 鉞 follow the natal 祿存 and 魁鉞 rules (the `kuiYue` option applies); 馬
+  follows the branch triad; 鸞 counts back from 卯 by the branch and 喜 is opposite it;
+  昌 and 曲 have their own stem tables (`tables/moving.ts`):
+
+  | Stem | 甲  | 乙  | 丙  | 丁  | 戊  | 己  | 庚  | 辛  | 壬  | 癸  |
+  | ---- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 昌   | 巳  | 午  | 申  | 酉  | 申  | 酉  | 亥  | 子  | 寅  | 卯  |
+  | 曲   | 酉  | 申  | 午  | 巳  | 午  | 巳  | 卯  | 寅  | 子  | 亥  |
+
+- **Small limit (小限):** shown for the year's age, from the natal small-limit ages.
+
+Validation: `test/oracle-horoscope.test.ts` compares the layer stems and branches,
+all 12 roles, the transformations, the 20 moving stars, the child-limit choice, the
+age and the small limit with iztro's `horoscope()`. 5,000 random births × random ages
+1–90: **0 mismatches** (CI runs 1,000). A planted error in the 流曲 table was caught.
+
+In Chinese label mode, overlay transformation badges are marked 限 / 年 (限祿, 年忌)
+rather than 大 / 流, because 流祿 is also the name of a moving star. Palace roles keep
+the usual 大命 / 流命 shorthand.
+
 ## Choices taken from iztro rather than an independent source
 
 The brightness table was written from the traditional tables. Two cells where
@@ -70,5 +105,7 @@ traditional pattern and matches iztro. 祿存, 天馬, 左輔, 右弼, 天魁, �
 - [ ] Verify the `kuiYue: 'variant'` placement for 庚 (currently 魁 午, 鉞 寅).
 - [ ] Add golden charts from published books, and pre-1949 and post-2030 births.
       The current golden charts are hand-derived from the rules.
+- [ ] Confirm the 童限 sequence (Life, Wealth, Health, Spouse, Fortune, Career) against
+      a book source; some schools read the child years from the small limit instead.
 - [ ] Check Lunar New Year dates 1900–2100 against an independent source such as
       the Hong Kong Observatory tables (PLAN.md §7.5).

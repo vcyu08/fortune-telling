@@ -65,3 +65,36 @@ describe('glossary', () => {
     }
   });
 });
+
+describe('moving-star terms', () => {
+  it('prefix 運 for decades and 流 for years', async () => {
+    const { MOVING_STARS, movingStarTerm } = await import('../src');
+    for (const id of MOVING_STARS) {
+      const d = movingStarTerm(id, 'decade');
+      const y = movingStarTerm(id, 'year');
+      expect(d.zhHant).toMatch(/^運./);
+      expect(y.zhHant).toMatch(/^流./);
+      expect(d.en.startsWith('Decade ')).toBe(true);
+      expect(y.gloss?.length ?? 0).toBeGreaterThan(40);
+    }
+    expect(movingStarTerm('yang', 'year')).toMatchObject({
+      zhHant: '流羊',
+      pinyin: 'Liú Yáng',
+      en: 'Annual Qing Yang',
+      enShort: 'Yang',
+    });
+    expect(movingStarTerm('yue', 'decade')).toMatchObject({ zhHant: '運鉞', zhHans: '运钺' });
+    expect(MOVING_STARS.map((id) => movingStarTerm(id, 'year').enShort)).toEqual([
+      'Lu',
+      'Yang',
+      'Tuo',
+      'Chang',
+      'Qu',
+      'Kui',
+      'Yue',
+      'Ma',
+      'Luan',
+      'Xi',
+    ]);
+  });
+});

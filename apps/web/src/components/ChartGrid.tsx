@@ -1,4 +1,6 @@
-import type { Branch, Chart, LabelMode } from '@zwds/core';
+import { useMemo } from 'react';
+import type { Branch, Chart, Horoscope, LabelMode } from '@zwds/core';
+import { overlayByBranch, overlayTransformations } from '../lib/overlay';
 import { BRANCHES_IN_READING_ORDER, GRID_POSITION, innerAnchor } from '../lib/grid';
 import { highlightOf, threeSquares } from '../lib/threeSquares';
 import { CenterPanel } from './CenterPanel';
@@ -49,14 +51,26 @@ export function ChartGrid({
   mode,
   selected,
   onSelect,
+  horoscope = null,
 }: {
   chart: Chart;
   mode: LabelMode;
   selected: Branch | null;
   onSelect: (b: Branch | null) => void;
+  /** Decade and annual overlays to lay over the natal chart. */
+  horoscope?: Horoscope | null;
 }) {
+  const overlay = useMemo(() => (horoscope ? overlayByBranch(horoscope) : null), [horoscope]);
+  const transforms = useMemo(
+    () => (horoscope ? overlayTransformations(horoscope) : undefined),
+    [horoscope],
+  );
   return (
-    <div className="chart-grid" data-testid="chart-grid">
+    <div
+      className="chart-grid"
+      data-testid="chart-grid"
+      data-overlay={horoscope ? 'on' : undefined}
+    >
       {BRANCHES_IN_READING_ORDER.map((b) => (
         <PalaceCell
           key={b}
@@ -65,6 +79,8 @@ export function ChartGrid({
           highlight={highlightOf(selected, b)}
           selected={selected === b}
           onSelect={() => onSelect(selected === b ? null : b)}
+          overlay={overlay?.[b]}
+          overlayTransformations={transforms}
         />
       ))}
       <CenterPanel
