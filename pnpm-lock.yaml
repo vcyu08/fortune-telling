@@ -239,16 +239,26 @@ importers:
         version: 5.1.2(vite@8.4.3)
 
   packages/core:
+    dependencies:
+      lunar-typescript:
+        specifier: ^1.8.8
+        version: 1.8.8
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
+      iztro:
+        specifier: ^2.7.1
+        version: 2.7.1(typescript@6.0.3)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.3)
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.3(@types/node@26.6.12))
 
 packages:
 
@@ -531,6 +541,9 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
@@ -690,6 +703,9 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
+  dayjs@1.11.23:
+    resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
+
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
     engines: {node: '>=6.0'}
@@ -839,6 +855,14 @@ packages:
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
 
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
@@ -861,6 +885,9 @@ packages:
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
+  iztro@2.7.1:
+    resolution: {integrity: sha512-VFVt+flARu7sA+yL0Uv+gkzVkuv1+EJIn3h6YxotIpBRaSPWJ0yYXiUCb7RS3xReIMCAY0AM1MLRFESar70u4A==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -968,6 +995,12 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+
+  lunar-lite@0.2.9:
+    resolution: {integrity: sha512-yBME4vIT3nohm3yLy0M7zT/yqMNexS3OW3ds1IE4kgcx2JKPO7jOVOC9MOPiAZeyG0XRY/DFI8OkMP3Ol2CAiw==}
+
+  lunar-typescript@1.8.8:
+    resolution: {integrity: sha512-KMLiurfeDz0Bto8JteflZJocrp4wyDAtYn5hNUaU8PZ3EfIg+JBCev2NlkFxfd9g26Q7T7LS9sQMCpoUKrO6Bw==}
 
   magic-string@1.5.0:
     resolution: {integrity: sha512-BwC5l3uC6a3G0/UsDKnicfm5ZMaXbvHxwxqMuAlJ4mhdEMgkYA/+1MhKTXEbhFYfbXfiaBUHHnf0Ye0r7mTXaw==}
@@ -1126,6 +1159,9 @@ packages:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
     hasBin: true
+
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
@@ -1508,6 +1544,10 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
+  '@types/node@26.6.12':
+    dependencies:
+      undici-types: 8.9.0
+
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
       '@types/react': 19.3.4
@@ -1620,6 +1660,15 @@ snapshots:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.3
 
+  '@vitest/mocker@5.1.2(vite@8.4.3(@types/node@26.6.12))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.1.2
+      estree-walker: 3.0.3
+      magic-string: 1.5.0
+    optionalDependencies:
+      vite: 8.4.3(@types/node@26.6.12)
+
   '@vitest/mocker@5.1.2(vite@8.4.3)':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -1683,6 +1732,8 @@ snapshots:
       which: 2.0.2
 
   csstype@3.2.4: {}
+
+  dayjs@1.11.23: {}
 
   debug@4.4.3:
     dependencies:
@@ -1831,6 +1882,10 @@ snapshots:
 
   hookified@2.2.0: {}
 
+  i18next@26.7.2(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
+
   ignore@5.3.2: {}
 
   ignore@7.0.17: {}
@@ -1844,6 +1899,15 @@ snapshots:
       is-extglob: 2.1.1
 
   isexe@2.0.0: {}
+
+  iztro@2.7.1(typescript@6.0.3):
+    dependencies:
+      dayjs: 1.11.23
+      i18next: 26.7.2(typescript@6.0.3)
+      lunar-lite: 0.2.9
+      lunar-typescript: 1.8.8
+    transitivePeerDependencies:
+      - typescript
 
   js-tokens@4.0.0: {}
 
@@ -1920,6 +1984,12 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
+
+  lunar-lite@0.2.9:
+    dependencies:
+      lunar-typescript: 1.8.8
+
+  lunar-typescript@1.8.8: {}
 
   magic-string@1.5.0:
     dependencies:
@@ -2063,6 +2133,8 @@ snapshots:
 
   typescript@6.0.3: {}
 
+  undici-types@8.9.0: {}
+
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
       browserslist: 4.29.6
@@ -2083,6 +2155,39 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
+
+  vite@8.4.3(@types/node@26.6.12):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.35
+      rolldown: 1.4.0
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.6.12
+      fsevents: 2.3.3
+      napi-windows-process-start-time: 0.1.0
+
+  vitest@5.1.2(@types/node@26.6.12)(vite@8.4.3(@types/node@26.6.12)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.2(vite@8.4.3(@types/node@26.6.12))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.5.0
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.5
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      vite: 8.4.3(@types/node@26.6.12)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 26.6.12
+    transitivePeerDependencies:
+      - msw
 
   vitest@5.1.2(vite@8.4.3):
     dependencies:

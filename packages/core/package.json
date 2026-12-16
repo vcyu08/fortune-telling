@@ -8,13 +8,18 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test": "vitest run",
     "build": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "fast-check": "^4.11.0",
+    "iztro": "^2.7.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lunar-typescript": "^1.8.8"
   }
 }

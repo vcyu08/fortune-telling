@@ -112,9 +112,14 @@ export interface Ruleset {
   trueSolarTime: boolean;
   /** Named after sources; see PLAN.md §4.7. */
   transformations: 'quanshu' | 'zhongzhou' | 'custom';
+  /** Required when transformations is 'custom': one [Lu, Quan, Ke, Ji] row per stem. */
+  customTransformations?: TransformationTable;
   kuiYue: 'standard' | 'variant';
   brightnessTable: 'quanshu' | 'zhongzhou';
 }
+
+/** Indexed by Stem; each row is [Lu, Quan, Ke, Ji]. */
+export type TransformationTable = readonly (readonly [StarId, StarId, StarId, StarId])[];
 
 export interface Pillar {
   stem: Stem;
@@ -140,11 +145,29 @@ export interface Palace {
   changsheng?: StageId;
 }
 
+/** The time actually used for the chart, after all corrections (PLAN.md §4.1). */
+export interface NormalizedTime {
+  /** Local date and time used, 'YYYY-MM-DD HH:mm' (after DST / true solar corrections). */
+  used: string;
+  /** Minutes subtracted because daylight saving time was in effect. */
+  dstCorrectionMinutes: number;
+  /** Minutes added by the true solar time correction, if applied. */
+  trueSolarCorrectionMinutes?: number;
+  /** True if the time is within 10 minutes of an hour-branch boundary. */
+  nearHourBoundary: boolean;
+  /** True if 23:00–24:00 moved the calendar date to the next day. */
+  lateZiShift: boolean;
+}
+
 export interface Chart {
   input: ChartInput;
   ruleset: Ruleset;
+  /** Null for candidate charts built from an hour branch instead of a time. */
+  time: NormalizedTime | null;
   pillars: Record<'year' | 'month' | 'day' | 'hour', Pillar>;
   lunar: { year: number; month: number; day: number; isLeap: boolean; hourBranch: Branch };
+  /** The month number (1–12) used to place the palaces, after the leap / solar-term rules. */
+  chartMonth: number;
   bureau: { element: BureauElement; number: BureauNumber };
   lifePalace: Branch;
   bodyPalace: Branch;
