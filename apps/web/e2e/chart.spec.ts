@@ -110,6 +110,28 @@ test.describe('time overlays', () => {
     expect(broken).toEqual([]);
   });
 
+  test('star tap areas never overlap, so each keeps 24px to itself', async ({ page }) => {
+    for (const width of [1300, 1000]) {
+      await page.setViewportSize({ width, height: 1300 });
+      const overlaps = await page.evaluate(() => {
+        const rects = [...document.querySelectorAll<HTMLElement>('.star-button')].map((el) => ({
+          name: el.textContent?.trim(),
+          r: el.getBoundingClientRect(),
+        }));
+        const out: string[] = [];
+        rects.forEach((a, i) =>
+          rects.slice(i + 1).forEach((b) => {
+            const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+            const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+            if (x > 0.5 && y > 0.5) out.push(`${a.name} / ${b.name}: ${y.toFixed(1)}px`);
+          }),
+        );
+        return out;
+      });
+      expect(overlaps, `at ${width}px`).toEqual([]);
+    }
+  });
+
   test('a star’s brightness stays on its name’s line when there is room', async ({ page }) => {
     const split = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.star-button')]

@@ -591,7 +591,7 @@ button {
 .stars {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.1rem 0.45rem;
+  gap: 0.3rem 0.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -600,13 +600,14 @@ button {
 /* Generous hit area without changing the layout. Inline text layout: when space
    runs out, whole parts (name, brightness, each badge) move to the next line at
    the spaces between them; none breaks inside. The negative margins below enlarge
-   the hit area, so the width cap adds them back. */
+   the hit area, so the width cap adds them back, and the gaps in .stars are at
+   least twice as large, so neighbouring hit areas never overlap. */
 .star-button {
   display: inline-block;
   max-width: calc(100% + 0.6rem);
   line-height: 1.35;
-  margin: -0.2rem -0.3rem;
-  padding: 0.2rem 0.3rem;
+  margin: -0.15rem -0.3rem;
+  padding: 0.15rem 0.3rem;
   border: 0;
   border-radius: 5px;
   background: none;
@@ -1116,7 +1117,7 @@ button {
 }
 
 .stars-moving {
-  gap: 0 0.4rem;
+  gap: 0.3rem 0.6rem;
 }
 
 .star-moving .star-name,
