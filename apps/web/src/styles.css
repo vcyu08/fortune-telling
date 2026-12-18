@@ -201,9 +201,14 @@ button {
   font-weight: 400;
 }
 
+/* The two characters stacked in a column. (Vertical writing mode centred them by
+   the font's vertical metrics, which pushed them out of the square on Linux.) */
 .seal {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 6px;
@@ -211,7 +216,11 @@ button {
   color: var(--on-accent);
   font-size: 0.8rem;
   line-height: 1;
-  writing-mode: vertical-rl;
+}
+
+.seal > span {
+  display: block;
+  height: 1em;
 }
 
 /* ─── Segmented control: a thumb that slides between options ─────────── */

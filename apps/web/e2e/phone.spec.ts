@@ -51,6 +51,29 @@ test.describe('phone layout', () => {
     expect((await career.boundingBox())!.y).toBeGreaterThanOrEqual(mapBottom - 1);
   });
 
+  test('the logo’s characters sit inside its square', async ({ page }) => {
+    const outside = await page.evaluate(() => {
+      const seal = document.querySelector('.seal')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.seal > span')]
+        .map((el) => {
+          // The glyphs' own box, not the 1em slot they sit in.
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const r = range.getBoundingClientRect();
+          const inside =
+            r.top >= seal.top - 0.5 &&
+            r.bottom <= seal.bottom + 0.5 &&
+            r.left >= seal.left - 0.5 &&
+            r.right <= seal.right + 0.5;
+          return inside
+            ? null
+            : `${el.textContent}: ${r.top.toFixed(1)}–${r.bottom.toFixed(1)} vs ${seal.top.toFixed(1)}–${seal.bottom.toFixed(1)}`;
+        })
+        .filter(Boolean);
+    });
+    expect(outside).toEqual([]);
+  });
+
   test('phone layout looks right', async ({ page }) => {
     // Drawing a chart scrolls smoothly down to it. Let that finish first, or it
     // carries on after the jump back to the top (slow CI machines catch it mid-way).

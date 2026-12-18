@@ -235,7 +235,8 @@ export function App() {
       <header ref={headerRef} className="app-header" data-scrolled={scrolled || undefined}>
         <div className="brand">
           <span className="seal" lang="zh-Hant" aria-hidden="true">
-            紫微
+            <span>紫</span>
+            <span>微</span>
           </span>
           <h1>
             Zi Wei Dou Shu <span lang="zh-Hant">紫微斗數</span>
