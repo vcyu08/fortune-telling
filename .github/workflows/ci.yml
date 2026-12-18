@@ -35,10 +35,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @zwds/web exec playwright install --with-deps chromium
-      # Screenshot baselines are committed for macOS only, so CI checks behaviour
-      # but skips the pixel comparison until Linux baselines are added.
+      # Screenshots are compared against the committed *-linux.png baselines. After
+      # an intended visual change, run this workflow by hand with update-snapshots
+      # ticked and commit the screenshots it uploads.
       - if: ${{ !inputs.update-snapshots }}
-        run: pnpm --filter @zwds/web exec playwright test --ignore-snapshots
+        run: pnpm --filter @zwds/web exec playwright test
       - if: ${{ inputs.update-snapshots }}
         run: pnpm --filter @zwds/web exec playwright test --update-snapshots
       - if: ${{ inputs.update-snapshots }}
