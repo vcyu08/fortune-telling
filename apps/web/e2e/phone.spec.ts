@@ -52,7 +52,17 @@ test.describe('phone layout', () => {
   });
 
   test('phone layout looks right', async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // Drawing a chart scrolls smoothly down to it. Let that finish first, or it
+    // carries on after the jump back to the top (slow CI machines catch it mid-way).
+    await expect
+      .poll(async () => {
+        const before = await page.evaluate(() => window.scrollY);
+        await page.waitForTimeout(150);
+        return before > 0 && before === (await page.evaluate(() => window.scrollY));
+      })
+      .toBe(true);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.mouse.move(0, 0);
     // The whole page: a screenshot of just the (taller than the screen) list would
     // scroll while capturing and catch the sticky header and minimap part-way down.
